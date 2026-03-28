@@ -11,6 +11,17 @@ class BillController extends Controller
 {
     public function index(Request $request)
     {
+        $query = $this->buildListQuery($request);
+        $bills = $query->latest('date')->latest('id')->paginate(20)->withQueryString();
+
+        return Inertia::render('Owner/Bills/Index', [
+            'bills' => $bills,
+            'filters' => $request->only(['start_date', 'end_date', 'type'])
+        ]);
+    }
+
+    private function buildListQuery(Request $request)
+    {
         $query = Bill::where('shop_id', auth()->user()->shop_id);
 
         if ($request->filled('start_date')) {
@@ -25,12 +36,63 @@ class BillController extends Controller
             $query->where('type', $request->type);
         }
 
-        $bills = $query->latest('date')->latest('id')->paginate(20)->withQueryString();
+        return $query;
+    }
 
-        return Inertia::render('Owner/Bills/Index', [
-            'bills' => $bills,
-            'filters' => $request->only(['start_date', 'end_date', 'type'])
-        ]);
+    public function export(Request $request)
+    {
+        $query = $this->buildListQuery($request);
+        $bills = $query->latest('date')->get();
+
+        $filename = "charges-" . date('Y-m-d') . ".xls";
+
+        $headers = [
+            "Content-Type"        => "application/vnd.ms-excel",
+            "Content-Disposition" => "attachment; filename=$filename",
+            "Pragma"              => "no-cache",
+            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
+            "Expires"             => "0"
+        ];
+
+        $callback = function() use($bills) {
+            $output = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+            $output .= '<?mso-application progid="Excel.Sheet"?>' . "\n";
+            $output .= '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"' . "\n";
+            $output .= ' xmlns:o="urn:schemas-microsoft-com:office:office"' . "\n";
+            $output .= ' xmlns:x="urn:schemas-microsoft-com:office:excel"' . "\n";
+            $output .= ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"' . "\n";
+            $output .= ' xmlns:html="http://www.w3.org/TR/REC-html40">' . "\n";
+            $output .= ' <Styles>' . "\n";
+            $output .= '  <Style ss:ID="s62"><Font ss:Bold="1"/></Style>' . "\n";
+            $output .= ' </Styles>' . "\n";
+            $output .= ' <Worksheet ss:Name="Charges">' . "\n";
+            $output .= '  <Table>' . "\n";
+            
+            // Headers
+            $output .= '   <Row ss:StyleID="s62">' . "\n";
+            foreach (['Date', 'Type', 'Montant', 'Note'] as $h) {
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars($h) . '</Data></Cell>' . "\n";
+            }
+            $output .= '   </Row>' . "\n";
+
+            // Data
+            foreach ($bills as $b) {
+                $output .= '   <Row>' . "\n";
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars($b->date instanceof \DateTime ? $b->date->format('Y-m-d') : $b->date) . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars($b->type) . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="Number">' . $b->amount . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars($b->note ?? '-') . '</Data></Cell>' . "\n";
+                $output .= '   </Row>' . "\n";
+            }
+
+            $output .= '  </Table>' . "\n";
+            $output .= ' </Worksheet>' . "\n";
+            $output .= '</Workbook>';
+            
+            echo $output;
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     public function store(Request $request)

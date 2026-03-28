@@ -47,6 +47,7 @@ class AppointmentService
                 'end_time' => $endTime,
                 'status' => 'scheduled',
                 'total_price' => $totalPrice,
+                'notes' => $data['notes'] ?? null,
             ]);
 
             // Attach Services
@@ -80,10 +81,10 @@ class AppointmentService
         return DB::transaction(function () use ($appointment, $data) {
             // Update basic info
             $updateData = [];
-            if (isset($data['barber_id'])) $updateData['barber_id'] = $data['barber_id'];
-            if (isset($data['notes'])) $updateData['notes'] = $data['notes'];
-            if (isset($data['status'])) $updateData['status'] = $data['status'];
-            if (isset($data['payment_status'])) $updateData['payment_status'] = $data['payment_status'];
+            if (array_key_exists('barber_id', $data)) $updateData['barber_id'] = $data['barber_id'];
+            if (array_key_exists('notes', $data)) $updateData['notes'] = $data['notes'];
+            if (array_key_exists('status', $data)) $updateData['status'] = $data['status'];
+            if (array_key_exists('payment_status', $data)) $updateData['payment_status'] = $data['payment_status'];
 
             // Handle start time & duration (end_time) changes
             if (isset($data['start_time'])) {

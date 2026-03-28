@@ -5,6 +5,7 @@ import CustomerManager from '@/Components/CustomerManager.vue';
 
 const props = defineProps({
     customers: Object,
+    services: Array,
     filters: Object,
 });
 </script>
@@ -19,7 +20,11 @@ const props = defineProps({
 
         <div class="py-6 sm:py-12">
             <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                <CustomerManager :customers="customers" :filters="filters" />
+                <CustomerManager 
+                    :customers="customers" 
+                    :services="services" 
+                    :filters="filters" 
+                />
             </div>
         </div>
     </AuthenticatedLayout>

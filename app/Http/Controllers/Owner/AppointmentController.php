@@ -34,6 +34,22 @@ class AppointmentController extends Controller
 
     public function list(Request $request)
     {
+        $query = clone $this->buildListQuery($request);
+        $appointments = $query->latest()->paginate(20)->withQueryString();
+        
+        $barbers = User::where('shop_id', auth()->user()->shop_id)->where('role', 'barber')->get(['id', 'name']);
+        $services = Service::where('shop_id', auth()->user()->shop_id)->where('is_active', true)->get(['id', 'name', 'price', 'duration_minutes']);
+
+        return \Inertia\Inertia::render('Owner/Appointments/Index', [
+            'appointments' => $appointments,
+            'barbers' => $barbers,
+            'services' => $services,
+            'filters' => $request->only(['barber_id', 'service_id', 'start_date', 'end_date', 'status', 'payment_status'])
+        ]);
+    }
+
+    private function buildListQuery(Request $request)
+    {
         $query = Appointment::with(['customer', 'barber', 'services'])
             ->where('shop_id', auth()->user()->shop_id);
 
@@ -57,16 +73,74 @@ class AppointmentController extends Controller
             $query->where('payment_status', $request->payment_status);
         }
 
-        $appointments = $query->latest()->paginate(20)->withQueryString();
-        $barbers = User::where('shop_id', auth()->user()->shop_id)->where('role', 'barber')->get(['id', 'name']);
-        $services = Service::where('shop_id', auth()->user()->shop_id)->where('is_active', true)->get(['id', 'name', 'price', 'duration_minutes']);
+        if ($request->filled('service_id')) {
+            $query->whereHas('services', function ($q) use ($request) {
+                $q->where('services.id', $request->service_id);
+            });
+        }
+        
+        return $query;
+    }
 
-        return \Inertia\Inertia::render('Owner/Appointments/Index', [
-            'appointments' => $appointments,
-            'barbers' => $barbers,
-            'services' => $services,
-            'filters' => $request->only(['barber_id', 'start_date', 'end_date', 'status', 'payment_status'])
-        ]);
+    public function export(Request $request)
+    {
+        $query = clone $this->buildListQuery($request);
+        $appointments = $query->latest()->get();
+
+        $filename = "appointments-" . date('Y-m-d') . ".xls";
+
+        $headers = [
+            "Content-Type"        => "application/vnd.ms-excel",
+            "Content-Disposition" => "attachment; filename=$filename",
+            "Pragma"              => "no-cache",
+            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
+            "Expires"             => "0"
+        ];
+
+        $callback = function() use($appointments) {
+            $output = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+            $output .= '<?mso-application progid="Excel.Sheet"?>' . "\n";
+            $output .= '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"' . "\n";
+            $output .= ' xmlns:o="urn:schemas-microsoft-com:office:office"' . "\n";
+            $output .= ' xmlns:x="urn:schemas-microsoft-com:office:excel"' . "\n";
+            $output .= ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"' . "\n";
+            $output .= ' xmlns:html="http://www.w3.org/TR/REC-html40">' . "\n";
+            $output .= ' <Styles>' . "\n";
+            $output .= '  <Style ss:ID="s62"><Font ss:Bold="1"/></Style>' . "\n";
+            $output .= ' </Styles>' . "\n";
+            $output .= ' <Worksheet ss:Name="Appointments">' . "\n";
+            $output .= '  <Table>' . "\n";
+            
+            // Headers
+            $output .= '   <Row ss:StyleID="s62">' . "\n";
+            foreach (['Date', 'Client', 'Téléphone', 'Pro', 'Services', 'Statut', 'État de paiement', 'Total'] as $h) {
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars($h) . '</Data></Cell>' . "\n";
+            }
+            $output .= '   </Row>' . "\n";
+
+            // Data
+            foreach ($appointments as $appt) {
+                $serviceNames = $appt->services->pluck('name')->implode(', ');
+                $output .= '   <Row>' . "\n";
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars($appt->start_time ? $appt->start_time->format('Y-m-d H:i') : '-') . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars($appt->customer ? $appt->customer->name : 'Client de passage') . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars($appt->customer ? $appt->customer->phone : '-') . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars($appt->barber ? $appt->barber->name : '-') . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars($serviceNames) . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars(__($appt->status)) . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars(__($appt->payment_status)) . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="Number">' . ($appt->total_price ?? 0) . '</Data></Cell>' . "\n";
+                $output .= '   </Row>' . "\n";
+            }
+
+            $output .= '  </Table>' . "\n";
+            $output .= ' </Worksheet>' . "\n";
+            $output .= '</Workbook>';
+            
+            echo $output;
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     public function events(Request $request)

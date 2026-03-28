@@ -15,11 +15,30 @@ class CommissionService
 
         // 1. Calculate Commission
         $commissionAmount = 0;
+        $appointment->loadMissing('services');
+        $standardCommissionPrice = 0;
+
+        foreach ($appointment->services as $service) {
+            $servicePrice = $service->pivot->price_at_time ?? $service->price;
+
+            if ($service->has_special_commission) {
+                if ($service->commission_type === 'percentage') {
+                    $commissionAmount += ($servicePrice * $service->commission_value) / 100;
+                } else {
+                    $commissionAmount += $service->commission_value;
+                }
+            } else {
+                $standardCommissionPrice += $servicePrice;
+            }
+        }
+
         if ($barber && $barber->commission_value) {
             if ($barber->commission_type === 'percentage') {
-                $commissionAmount = ($totalPrice * $barber->commission_value) / 100;
+                $commissionAmount += ($standardCommissionPrice * $barber->commission_value) / 100;
             } else {
-                $commissionAmount = $barber->commission_value;
+                if ($standardCommissionPrice > 0 || $appointment->services->isEmpty()) {
+                    $commissionAmount += $barber->commission_value;
+                }
             }
         }
 

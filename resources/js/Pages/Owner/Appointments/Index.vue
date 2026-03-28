@@ -40,6 +40,7 @@ const __ = (key) => trans(key, currentLocale.value);
 
 const filterForm = ref({
     barber_id: props.filters?.barber_id || "",
+    service_id: props.filters?.service_id || "",
     start_date: props.filters?.start_date || "",
     end_date: props.filters?.end_date || "",
     status: props.filters?.status || "",
@@ -57,6 +58,7 @@ const applyFilters = () => {
 const clearFilters = () => {
     filterForm.value = {
         barber_id: "",
+        service_id: "",
         start_date: "",
         end_date: "",
         status: "",
@@ -150,7 +152,7 @@ const getPaymentStatusClass = (status) => {
         <div class="py-6 space-y-6 max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Filters -->
             <div
-                class="grid grid-cols-1 md:grid-cols-6 gap-4 bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-200 dark:border-white/5 premium-shadow items-end"
+                class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-8 gap-4 bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-200 dark:border-white/5 premium-shadow items-end"
             >
                 <div class="space-y-2">
                     <label
@@ -164,6 +166,21 @@ const getPaymentStatusClass = (status) => {
                         <option value="">{{ __("all_barbers") }}</option>
                         <option v-for="b in barbers" :key="b.id" :value="b.id">
                             {{ b.name }}
+                        </option>
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label
+                        class="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1"
+                        >{{ __("services") }}</label
+                    >
+                    <select
+                        v-model="filterForm.service_id"
+                        class="w-full rounded-2xl border-slate-100 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-sm font-bold text-slate-900 dark:text-white focus:border-amber-500 focus:ring-0 transition-all"
+                    >
+                        <option value="">{{ __("all_services") }}</option>
+                        <option v-for="s in services" :key="s.id" :value="s.id">
+                            {{ s.name }}
                         </option>
                     </select>
                 </div>
@@ -225,8 +242,18 @@ const getPaymentStatusClass = (status) => {
                     @click="clearFilters"
                     class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 transition-all"
                 >
-                    {{ __("clear_filters") }}
+                    {{ __("clear") }}
                 </button>
+                <a
+                    :href="route('owner.appointments.export', filterForm)"
+                    target="_blank"
+                    class="w-full py-3 rounded-2xl bg-amber-500 text-white text-[10px] font-black uppercase tracking-widest hover:bg-amber-600 transition-all text-center flex items-center justify-center gap-2"
+                >
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Excel
+                </a>
             </div>
 
             <!-- List -->
@@ -253,6 +280,11 @@ const getPaymentStatusClass = (status) => {
                                 class="px-8 py-5 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest"
                             >
                                 {{ __("barber") }}
+                            </th>
+                            <th
+                                class="px-8 py-5 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest"
+                            >
+                                {{ __("services") }}
                             </th>
                             <th
                                 class="px-8 py-5 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest"
@@ -315,6 +347,13 @@ const getPaymentStatusClass = (status) => {
                                         class="text-sm font-bold text-slate-700 dark:text-slate-300"
                                         >{{ appt.barber?.name }}</span
                                     >
+                                </div>
+                            </td>
+                            <td class="px-8 py-6">
+                                <div class="flex flex-wrap gap-1">
+                                    <span v-for="s in appt.services" :key="s.id" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-[10px] font-bold text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/10">
+                                        {{ s.name }}
+                                    </span>
                                 </div>
                             </td>
                             <td class="px-8 py-6">
@@ -393,14 +432,21 @@ const getPaymentStatusClass = (status) => {
                                             appt.customer?.name || __("walk_in")
                                         }}
                                     </h4>
-                                    <p
-                                        class="text-[10px] font-bold text-slate-400"
-                                    >
-                                        {{ formatDateTime(appt.start_time) }}
-                                    </p>
-                                </div>
+                                <p
+                                    class="text-[10px] font-bold text-slate-400"
+                                >
+                                    {{ formatDateTime(appt.start_time) }}
+                                </p>
                             </div>
-                            <div class="flex flex-col items-end gap-2">
+                        </div>
+                        <div class="mb-4">
+                            <div class="flex flex-wrap gap-1">
+                                <span v-for="s in appt.services" :key="s.id" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/5 text-[10px] font-bold text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/10">
+                                    {{ s.name }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end gap-2">
                                 <span
                                     :class="[
                                         'px-2 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest border',

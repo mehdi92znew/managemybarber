@@ -136,25 +136,35 @@ const formatDate = (date) => {
                     {{ __("manage_payouts_desc") }}
                 </p>
             </div>
-            <PrimaryButton
-                @click="showAddModal = true"
-                class="hidden sm:flex group"
-            >
-                <svg
-                    class="w-4 h-4 mr-2 group-hover:rotate-90 transition-transform"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+            <div class="flex items-center gap-2">
+                <a
+                    :href="route('owner.barber-payouts.export', filterForm)"
+                    target="_blank"
+                    class="hidden sm:flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500 hover:text-white transition-all border border-amber-200 dark:border-amber-500/20"
                 >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="3"
-                        d="M12 4v16m8-8H4"
-                    />
-                </svg>
-                {{ __("add_payout") }}
-            </PrimaryButton>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                    {{ __("export_excel") }}
+                </a>
+                <PrimaryButton
+                    @click="showAddModal = true"
+                    class="hidden sm:flex group"
+                >
+                    <svg
+                        class="w-4 h-4 mr-2 group-hover:rotate-90 transition-transform"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="3"
+                            d="M12 4v16m8-8H4"
+                        />
+                    </svg>
+                    {{ __("add_payout") }}
+                </PrimaryButton>
+            </div>
         </div>
 
         <!-- Filters Section -->

@@ -64,8 +64,11 @@ Route::middleware(['auth', 'role:owner', 'shop.active'])
     Route::get('/dashboard', [\App\Http\Controllers\Owner\OwnerDashboardController::class, 'index'])->name('dashboard');
     Route::resource('barbers', \App\Http\Controllers\Owner\BarberController::class);
     Route::resource('services', \App\Http\Controllers\Owner\ServiceController::class);
+    Route::get('/customers/export', [\App\Http\Controllers\Owner\CustomerController::class, 'export'])->name('customers.export');
     Route::resource('customers', \App\Http\Controllers\Owner\CustomerController::class);
+    Route::get('/bills/export', [\App\Http\Controllers\Owner\BillController::class, 'export'])->name('bills.export');
     Route::resource('bills', \App\Http\Controllers\Owner\BillController::class);
+    Route::get('/barber-payouts/export', [\App\Http\Controllers\Owner\BarberPayoutController::class, 'export'])->name('barber-payouts.export');
     Route::resource('barber-payouts', \App\Http\Controllers\Owner\BarberPayoutController::class);
     Route::get('/barber-report', [\App\Http\Controllers\Owner\BarberReportController::class, 'index'])->name('barber-report');
     Route::resource('notes', \App\Http\Controllers\Owner\NoteController::class);
@@ -76,6 +79,7 @@ Route::middleware(['auth', 'role:owner', 'shop.active'])
     Route::get('/calendar/daily', [\App\Http\Controllers\Owner\AppointmentController::class, 'daily'])->name('calendar.daily');
     Route::get('/appointments/list', [\App\Http\Controllers\Owner\AppointmentController::class, 'list'])->name('appointments.list');
     Route::get('/appointments/events', [\App\Http\Controllers\Owner\AppointmentController::class, 'events'])->name('appointments.events');
+    Route::get('/appointments/export', [\App\Http\Controllers\Owner\AppointmentController::class, 'export'])->name('appointments.export');
     Route::post('/appointments', [\App\Http\Controllers\Owner\AppointmentController::class, 'store'])->name('appointments.store');
     Route::patch('/appointments/{appointment}', [\App\Http\Controllers\Owner\AppointmentController::class, 'update'])->name('appointments.update');
     Route::delete('/appointments/{appointment}', [\App\Http\Controllers\Owner\AppointmentController::class, 'destroy'])->name('appointments.destroy');
@@ -92,17 +96,20 @@ Route::middleware(['auth', 'role:barber', 'shop.active'])
     Route::get('/calendar', [\App\Http\Controllers\Barber\AppointmentController::class, 'index'])->name('calendar');
     Route::get('/appointments/list', [\App\Http\Controllers\Barber\AppointmentController::class, 'list'])->name('appointments.list');
     Route::get('/appointments/events', [\App\Http\Controllers\Barber\AppointmentController::class, 'events'])->name('appointments.events');
+    Route::get('/appointments/export', [\App\Http\Controllers\Barber\AppointmentController::class, 'export'])->name('appointments.export');
     Route::post('/appointments', [\App\Http\Controllers\Barber\AppointmentController::class, 'store'])->name('appointments.store');
     Route::patch('/appointments/{appointment}', [\App\Http\Controllers\Barber\AppointmentController::class, 'update'])->name('appointments.update');
     Route::delete('/appointments/{appointment}', [\App\Http\Controllers\Barber\AppointmentController::class, 'destroy'])->name('appointments.destroy');
     
     // Customers
+    Route::get('/customers/export', [\App\Http\Controllers\Owner\CustomerController::class, 'export'])->name('customers.export');
     Route::resource('customers', \App\Http\Controllers\Owner\CustomerController::class);
 
     // Notes
     Route::get('/notes', [\App\Http\Controllers\Barber\NoteController::class, 'index'])->name('notes.index');
 
     // Payouts
+    Route::get('/payouts/export', [\App\Http\Controllers\Barber\BarberPayoutController::class, 'export'])->name('payouts.export');
     Route::get('/payouts', [\App\Http\Controllers\Barber\BarberPayoutController::class, 'index'])->name('payouts.index');
 });
 

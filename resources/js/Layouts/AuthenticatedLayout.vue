@@ -204,12 +204,10 @@ const isRouteActive = (routeName) => {
                     :href="route('dashboard')"
                     class="flex items-center gap-4 active:scale-95 transition-transform duration-300 shrink-0"
                 >
-                    <ApplicationLogo
-                        class="w-12 h-12 shadow-[0_0_30px_rgba(245,158,11,0.3)] rounded-2xl border-2 border-amber-500/20"
-                    />
+                    <ApplicationLogo class="w-10 h-10 shrink-0 object-contain drop-shadow-[0_0_15px_rgba(245,158,11,0.2)]" />
                     <span
                         v-if="!isCollapsed"
-                        class="text-2xl font-black text-white tracking-tighter uppercase italic transition-all duration-300 whitespace-nowrap"
+                        class="text-2xl font-black text-white tracking-tight transition-all duration-300 whitespace-nowrap"
                         >Barber<span class="text-amber-500">App</span></span
                     >
                 </Link>
@@ -229,7 +227,7 @@ const isRouteActive = (routeName) => {
                             stroke-linecap="round"
                             stroke-linejoin="round"
                             stroke-width="2.5"
-                            d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
+                            d="M18.75 4.5l-7.5 7.5 7.5 7.5m-6-15L5.25 12l7.5 7.5"
                         />
                     </svg>
                 </button>

@@ -102,7 +102,7 @@ watch(
                     .filter((s) => form.service_ids.includes(s.id))
                     .reduce((sum, s) => sum + parseInt(s.duration_minutes || 0), 0);
             }
-            isManualPrice.value = true;
+            isManualPrice.value = false;
             isManualDuration.value = true;
         } else {
             form.reset();
@@ -1143,8 +1143,8 @@ const deleteAppointment = () => {
                                 v-model="form.total_price"
                                 type="number"
                                 step="0.01"
-                                @input="isManualPrice = true"
-                                class="w-24 bg-transparent border-none p-0 text-sm font-black text-white dark:text-slate-900 focus:ring-0"
+                                disabled
+                                class="w-24 bg-transparent border-none p-0 text-sm font-black text-white dark:text-slate-900 focus:ring-0 opacity-80 cursor-not-allowed"
                             />
                         </div>
                     </div>

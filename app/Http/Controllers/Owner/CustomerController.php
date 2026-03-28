@@ -10,6 +10,24 @@ class CustomerController extends Controller
 {
     public function index(Request $request)
     {
+        $query = $this->buildListQuery($request);
+
+        if ($request->wantsJson()) {
+            return response()->json($query->latest()->take(10)->get());
+        }
+
+        $customers = $query->latest()->paginate(20)->withQueryString();
+        $services = \App\Models\Service::query()->where('shop_id', auth()->user()->shop_id)->where('is_active', true)->get(['id', 'name']);
+        
+        return \Inertia\Inertia::render('Owner/Customers/Index', [
+            'customers' => $customers,
+            'services' => $services,
+            'filters' => $request->only(['search', 'service_id'])
+        ]);
+    }
+
+    private function buildListQuery(Request $request)
+    {
         $query = Customer::where('shop_id', auth()->user()->shop_id);
         
         if ($request->filled('search')) {
@@ -20,17 +38,71 @@ class CustomerController extends Controller
             });
         }
 
-
-        if ($request->wantsJson()) {
-            return response()->json($query->latest()->take(10)->get());
+        if ($request->filled('service_id')) {
+            $query->whereHas('appointments.services', function ($q) use ($request) {
+                $q->where('services.id', $request->service_id);
+            });
         }
- 
-        $customers = $query->latest()->paginate(20)->withQueryString();
-        
-        return \Inertia\Inertia::render('Owner/Customers/Index', [
-            'customers' => $customers,
-            'filters' => $request->only(['search'])
-        ]);
+
+        return $query;
+    }
+
+    public function export(Request $request)
+    {
+        $query = $this->buildListQuery($request);
+        $customers = $query->withCount('appointments')->withSum('appointments', 'total_price')->get();
+
+        $filename = "clients-" . date('Y-m-d') . ".xls";
+
+        $headers = [
+            "Content-Type"        => "application/vnd.ms-excel",
+            "Content-Disposition" => "attachment; filename=$filename",
+            "Pragma"              => "no-cache",
+            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
+            "Expires"             => "0"
+        ];
+
+        $callback = function() use($customers) {
+            $output = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+            $output .= '<?mso-application progid="Excel.Sheet"?>' . "\n";
+            $output .= '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"' . "\n";
+            $output .= ' xmlns:o="urn:schemas-microsoft-com:office:office"' . "\n";
+            $output .= ' xmlns:x="urn:schemas-microsoft-com:office:excel"' . "\n";
+            $output .= ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"' . "\n";
+            $output .= ' xmlns:html="http://www.w3.org/TR/REC-html40">' . "\n";
+            $output .= ' <Styles>' . "\n";
+            $output .= '  <Style ss:ID="s62"><Font ss:Bold="1"/></Style>' . "\n";
+            $output .= ' </Styles>' . "\n";
+            $output .= ' <Worksheet ss:Name="Clients">' . "\n";
+            $output .= '  <Table>' . "\n";
+            
+            // Headers
+            $output .= '   <Row ss:StyleID="s62">' . "\n";
+            foreach (['Nom', 'Téléphone', 'Notes', 'Nombre de RDV', 'Dernière visite', 'Total dépensé'] as $h) {
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars($h) . '</Data></Cell>' . "\n";
+            }
+            $output .= '   </Row>' . "\n";
+
+            // Data
+            foreach ($customers as $client) {
+                $output .= '   <Row>' . "\n";
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars($client->name) . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars($client->phone ?? '-') . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="String">' . htmlspecialchars($client->notes ?? '-') . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="Number">' . $client->appointments_count . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="String">' . ($client->last_visit_at ? $client->last_visit_at->format('Y-m-d') : '-') . '</Data></Cell>' . "\n";
+                $output .= '    <Cell><Data ss:Type="Number">' . ($client->appointments_sum_total_price ?? 0) . '</Data></Cell>' . "\n";
+                $output .= '   </Row>' . "\n";
+            }
+
+            $output .= '  </Table>' . "\n";
+            $output .= ' </Worksheet>' . "\n";
+            $output .= '</Workbook>';
+            
+            echo $output;
+        };
+
+        return response()->stream($callback, 200, $headers);
     }
 
     public function store(Request $request)

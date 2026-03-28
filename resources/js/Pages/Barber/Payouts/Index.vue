@@ -85,9 +85,15 @@ const formatShortDate = (date) => {
                             <input v-model="filterForm.end_date" type="date" class="w-full rounded-2xl border-slate-100 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-sm font-bold text-slate-900 dark:text-white focus:border-amber-500 focus:ring-0 transition-all" />
                         </div>
                     </div>
-                    <button @click="clearFilters" class="px-8 py-4 rounded-2xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 transition-all">
-                        {{ __('clear_filters') }}
-                    </button>
+                    <div class="flex gap-2 w-full md:w-auto mt-4 md:mt-0">
+                        <button @click="clearFilters" class="shrink-0 px-6 py-4 rounded-2xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 transition-all">
+                            {{ __('clear_filters') }}
+                        </button>
+                        <a :href="route('barber.payouts.export', filterForm)" target="_blank" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-amber-500 text-slate-900 text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-amber-500/20 hover:scale-105 active:scale-95 transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                            {{ __('export_excel') }}
+                        </a>
+                    </div>
                 </div>
             </div>
 

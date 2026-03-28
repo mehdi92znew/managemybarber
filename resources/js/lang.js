@@ -404,6 +404,8 @@ export const translations = {
         report_period: "Report Period",
         barber_report_title: "Barber Performance Report",
         all_services: "All Services",
+        export_excel: "Export Excel",
+        filter: "Filter",
     },
     fr: {
         error_barber_required: "Veuillez sélectionner un coiffeur.",
@@ -810,6 +812,8 @@ export const translations = {
         report_period: "Période du Rapport",
         barber_report_title: "Rapport de Performance du Coiffeur",
         all_services: "Tous les Services",
+        export_excel: "Exporter Excel",
+        filter: "Filtrer",
     },
     ar: {
         error_barber_required: "الرجاء اختيار حلاق.",

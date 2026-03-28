@@ -12,7 +12,8 @@ import axios from "axios";
 import { trans } from "@/lang";
 
 const props = defineProps({
-    customers: Object, // Changed to props.customers to match controller
+    customers: Object,
+    services: Array,
     filters: Object,
 });
 
@@ -35,6 +36,7 @@ const isLoadingHistory = ref(false);
 
 const filterForm = ref({
     search: props.filters?.search || "",
+    service_id: props.filters?.service_id || "",
 });
 
 const form = reactive({
@@ -156,6 +158,7 @@ const applyFilters = () => {
 const clearFilters = () => {
     filterForm.value = {
         search: "",
+        service_id: "",
     };
     applyFilters();
 };
@@ -193,9 +196,7 @@ const formatDate = (date) => {
         <div
             class="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-200 dark:border-white/5 premium-shadow space-y-4"
         >
-            <div
-                class="flex flex-col xl:flex-row justify-between items-stretch xl:items-center gap-4"
-            >
+            <div class="flex flex-col xl:flex-row items-stretch xl:items-center gap-4">
                 <div
                     class="flex-1 flex items-center gap-3 bg-slate-50 dark:bg-white/5 px-4 rounded-2xl border border-slate-100 dark:border-white/10 group focus-within:border-amber-500/50 transition-all"
                 >
@@ -218,19 +219,53 @@ const formatDate = (date) => {
                         :placeholder="__('search_customers')"
                         class="flex-1 py-3 bg-transparent border-none text-sm font-bold text-slate-900 dark:text-white focus:ring-0 placeholder:text-slate-400"
                     />
+                </div>
+
+                <div
+                    class="flex items-center gap-3 bg-slate-50 dark:bg-white/5 px-4 rounded-2xl border border-slate-100 dark:border-white/10 group focus-within:border-amber-500/50 transition-all"
+                >
+                    <select
+                        v-model="filterForm.service_id"
+                        class="flex-1 py-3 bg-transparent border-none text-sm font-bold text-slate-900 dark:text-white focus:ring-0"
+                    >
+                        <option value="">{{ __("all_services") }}</option>
+                        <option v-for="s in services" :key="s.id" :value="s.id">
+                            {{ s.name }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="flex gap-2">
                     <button
                         @click="applyFilters"
-                        class="px-4 py-1.5 rounded-xl bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-900 text-[10px] font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-all"
+                        class="flex-1 px-6 py-3 rounded-2xl bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-900 text-[10px] font-black uppercase tracking-widest hover:scale-105 active:scale-95 transition-all"
                     >
-                        {{ __("search") }}
+                        {{ __("filter") }}
+                    </button>
+                    <button
+                        @click="clearFilters"
+                        class="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-white/5 text-slate-400 hover:text-slate-600 transition-all"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 pt-2 border-t border-slate-100 dark:border-white/5">
+                <a
+                    :href="route(`${routePrefix}.customers.export`, filterForm)"
+                    target="_blank"
+                    class="flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500 hover:text-white transition-all border border-amber-200 dark:border-amber-500/20"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                    {{ __("export_excel") }}
+                </a>
                 <PrimaryButton
                     @click="openCreateModal"
-                    class="hidden sm:flex group justify-center"
+                    class="flex-1 justify-center"
                 >
                     <svg
-                        class="w-4 h-4 mr-2 group-hover:rotate-90 transition-transform"
+                        class="w-4 h-4 mr-2"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -244,17 +279,6 @@ const formatDate = (date) => {
                     </svg>
                     {{ __("add_customer") }}
                 </PrimaryButton>
-            </div>
-
-            <div class="grid grid-cols-1 gap-4">
-                <div class="flex items-end">
-                    <button
-                        @click="clearFilters"
-                        class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 transition-all"
-                    >
-                        {{ __("clear_filters") }}
-                    </button>
-                </div>
             </div>
         </div>
 
