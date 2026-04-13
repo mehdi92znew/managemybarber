@@ -104,6 +104,7 @@ const testimonials = [
 
                     <nav class="hidden md:flex items-center gap-8">
                         <a href="#features" class="text-sm font-semibold text-slate-400 hover:text-white transition-colors">Fonctionnalités</a>
+                        <a href="#pricing" class="text-sm font-semibold text-slate-400 hover:text-white transition-colors">Tarifs</a>
                         <a href="#testimonials" class="text-sm font-semibold text-slate-400 hover:text-white transition-colors">Témoignages</a>
                         <a href="#contact" class="text-sm font-semibold text-slate-400 hover:text-white transition-colors">Contact</a>
                     </nav>
@@ -277,6 +278,138 @@ const testimonials = [
                 </div>
             </section>
 
+            <!-- Pricing Section -->
+            <section id="pricing" class="py-24 relative bg-[#0a0f18] overflow-hidden">
+                <!-- Background Ambient -->
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-amber-500/5 rounded-full blur-[120px] pointer-events-none"></div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    <div class="text-center max-w-3xl mx-auto mb-16">
+                        <h2 class="text-amber-500 font-bold tracking-widest uppercase text-sm mb-3">Nos Tarifs</h2>
+                        <p class="mt-2 text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+                            Des abonnements adaptés à votre salon
+                        </p>
+                        <p class="mt-5 max-w-2xl mx-auto text-lg text-slate-400">
+                            Choisissez la durée qui vous convient. Plus vous vous engagez, plus vous êtes gagnant sur le long terme.
+                        </p>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-8 items-center">
+                        <!-- 1 Month Card -->
+                        <div class="p-8 rounded-[2rem] bg-white/5 border border-white/10 hover:border-amber-500/30 transition-all duration-300 backdrop-blur-sm relative flex flex-col h-full">
+                            <div class="mb-8">
+                                <h3 class="text-xl font-bold text-white mb-2">Mensuel</h3>
+                                <p class="text-sm text-slate-400">1 Mois d'engagement</p>
+                                <div class="mt-6 flex flex-col">
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="text-lg font-bold text-slate-500 line-through decoration-red-500/50">3 000 DA</span>
+                                        <span class="text-[10px] font-bold text-red-400 uppercase tracking-wider px-2 py-0.5 bg-red-400/10 rounded-full border border-red-400/20 mb-1">Promo</span>
+                                    </div>
+                                    <div class="mt-1">
+                                        <span class="text-4xl font-black text-white">2 500 DA</span>
+                                        <span class="text-slate-400 ml-2">/ 1 mois</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <ul class="space-y-4 mb-8 flex-1">
+                                <li class="flex items-center gap-3 text-slate-300 text-sm">
+                                    <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Toutes les fonctionnalités incluses
+                                </li>
+                                <li class="flex items-center gap-3 text-slate-300 text-sm">
+                                    <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Support WhatsApp 24/7
+                                </li>
+                                <li class="flex items-center gap-3 text-slate-300 text-sm">
+                                    <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Mises à jour automatiques
+                                </li>
+                            </ul>
+                            <a href="https://wa.me/213559635615" target="_blank" class="w-full py-3 px-6 rounded-xl text-center font-bold text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-all duration-300">
+                                Souscrire
+                            </a>
+                        </div>
+
+                        <!-- 3 Months Card (Highlighted) -->
+                        <div class="p-8 rounded-[2rem] bg-gradient-to-b from-[#1e293b] to-[#0f172a] border border-amber-500/50 shadow-[0_0_40px_-10px_rgba(245,158,11,0.2)] transform md:-translate-y-4 relative flex flex-col h-full z-10">
+                            <!-- Popular Badge -->
+                            <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-900 text-xs font-black uppercase tracking-widest py-1.5 px-4 rounded-full shadow-lg">
+                                Le plus populaire
+                            </div>
+                            
+                            <div class="mb-8">
+                                <h3 class="text-xl font-bold text-white mb-2">Trimestriel</h3>
+                                <p class="text-sm text-slate-400">3 Mois d'engagement</p>
+                                <div class="mt-6 flex flex-col">
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="text-xl font-bold text-slate-500 line-through decoration-red-500/50">8 000 DA</span>
+                                        <span class="text-xs font-bold text-red-500 uppercase tracking-wider px-2 py-0.5 bg-red-500/10 rounded-full border border-red-500/20 mb-1">Promo Spéciale</span>
+                                    </div>
+                                    <div class="mt-1">
+                                        <span class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500">7 000 DA</span>
+                                        <span class="text-slate-400 ml-2">/ 3 mois</span>
+                                    </div>
+                                </div>
+                                <p class="text-amber-500/80 text-sm mt-2 font-medium">Économisez sur la durée</p>
+                            </div>
+                            <ul class="space-y-4 mb-8 flex-1">
+                                <li class="flex items-center gap-3 text-white text-sm font-medium">
+                                    <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Tout l'abonnement Mensuel
+                                </li>
+                                <li class="flex items-center gap-3 text-white text-sm font-medium">
+                                    <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Installation & Configuration offerte
+                                </li>
+                                <li class="flex items-center gap-3 text-white text-sm font-medium">
+                                    <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Assistance prioritaire
+                                </li>
+                            </ul>
+                            <a href="https://wa.me/213559635615" target="_blank" class="w-full py-4 px-6 rounded-xl text-center font-black text-slate-900 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 transform hover:scale-[1.02] shadow-[0_0_20px_rgba(245,158,11,0.3)] transition-all duration-300">
+                                Souscrire
+                            </a>
+                        </div>
+
+                        <!-- 1 Year Card -->
+                        <div class="p-8 rounded-[2rem] bg-white/5 border border-white/10 hover:border-amber-500/30 transition-all duration-300 backdrop-blur-sm relative flex flex-col h-full">
+                            <div class="mb-8">
+                                <h3 class="text-xl font-bold text-white mb-2">Annuel</h3>
+                                <p class="text-sm text-slate-400">1 An d'engagement</p>
+                                <div class="mt-6 flex flex-col">
+                                    <div class="flex items-baseline gap-2">
+                                        <span class="text-lg font-bold text-slate-500 line-through decoration-red-500/50">30 000 DA</span>
+                                        <span class="text-[10px] font-bold text-red-400 uppercase tracking-wider px-2 py-0.5 bg-red-400/10 rounded-full border border-red-400/20 mb-1">Maxi Promo</span>
+                                    </div>
+                                    <div class="mt-1">
+                                        <span class="text-4xl font-black text-white">25 000 DA</span>
+                                        <span class="text-slate-400 ml-2">/ 1 an</span>
+                                    </div>
+                                </div>
+                                <p class="text-emerald-400/80 text-sm mt-2 font-medium">Meilleur rapport qualité/prix</p>
+                            </div>
+                            <ul class="space-y-4 mb-8 flex-1">
+                                <li class="flex items-center gap-3 text-slate-300 text-sm">
+                                    <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Tout l'abonnement Trimestriel
+                                </li>
+                                <li class="flex items-center gap-3 text-slate-300 text-sm">
+                                    <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Formation approfondie
+                                </li>
+                                <li class="flex items-center gap-3 text-slate-300 text-sm">
+                                    <svg class="w-5 h-5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    Bilan de performance trimestriel
+                                </li>
+                            </ul>
+                            <a href="https://wa.me/213559635615" target="_blank" class="w-full py-3 px-6 rounded-xl text-center font-bold text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-all duration-300">
+                                Souscrire
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- Testimonials & Trust -->
             <section id="testimonials" class="py-24 relative overflow-hidden">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -408,8 +541,8 @@ const testimonials = [
                     <div>
                         <h4 class="text-white font-bold mb-4 uppercase tracking-wider text-xs">Produit</h4>
                         <ul class="space-y-3">
-                            <li><a href="#" class="text-sm text-slate-500 hover:text-amber-500 transition-colors">Fonctionnalités</a></li>
-                            <li><a href="#" class="text-sm text-slate-500 hover:text-amber-500 transition-colors">Tarifs</a></li>
+                            <li><a href="#features" class="text-sm text-slate-500 hover:text-amber-500 transition-colors">Fonctionnalités</a></li>
+                            <li><a href="#pricing" class="text-sm text-slate-500 hover:text-amber-500 transition-colors">Tarifs</a></li>
                             <li><a href="#" class="text-sm text-slate-500 hover:text-amber-500 transition-colors">Sécurité des données</a></li>
                         </ul>
                     </div>
